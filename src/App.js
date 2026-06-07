@@ -16,7 +16,6 @@ import BuyerDashboard from './components/BuyerDashboard';
 import CustomerDashboard from './components/CustomerDashboard';
 import { useAuth } from './context/AuthContext';
 
-// Protected route component
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user } = useAuth();
   
@@ -38,14 +37,12 @@ function App() {
     <Router>
       <Navbar />
       <Routes>
-        {/* Public routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/product/:id" element={<ProductDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         
-        {/* Protected routes */}
         <Route path="/dashboard" element={
           <ProtectedRoute allowedRoles={['customer', 'buyer', 'admin']}>
             {user?.role === 'admin' ? <AdminDashboard /> : 
@@ -73,4 +70,4 @@ function App() {
   );
 }
 
-export default App; // Make sure this line exists!
+export default App;

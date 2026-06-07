@@ -16,7 +16,7 @@ import {
   Paper,
   Chip
 } from '@mui/material';
-import { ShoppingBag, Favorite, History, LocalOffer } from '@mui/icons-material';
+import { ShoppingBag, History, LocalOffer } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -25,7 +25,6 @@ const CustomerDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
   const [stats, setStats] = useState({
     totalOrders: 0,
     totalSpent: 0,
@@ -34,7 +33,6 @@ const CustomerDashboard = () => {
 
   useEffect(() => {
     fetchOrders();
-    fetchWishlist();
   }, []);
 
   const fetchOrders = async () => {
@@ -56,15 +54,9 @@ const CustomerDashboard = () => {
     }
   };
 
-  const fetchWishlist = async () => {
-    // Implement wishlist functionality
-    setStats(prev => ({ ...prev, wishlistCount: 0 }));
-  };
-
   const statsCards = [
     { title: 'Total Orders', value: stats.totalOrders, icon: <ShoppingBag />, color: '#2196f3', action: () => navigate('/orders') },
     { title: 'Total Spent', value: `$${stats.totalSpent.toFixed(2)}`, icon: <History />, color: '#4caf50', action: () => navigate('/orders') },
-    { title: 'Wishlist', value: stats.wishlistCount, icon: <Favorite />, color: '#f44336', action: () => navigate('/wishlist') },
     { title: 'Best Offers', value: 'View', icon: <LocalOffer />, color: '#ff9800', action: () => navigate('/products') }
   ];
 
@@ -77,10 +69,9 @@ const CustomerDashboard = () => {
         Customer Dashboard - Track your orders and discover great deals
       </Typography>
 
-      {/* Quick Stats */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {statsCards.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid item xs={12} sm={6} md={4} key={index}>
             <Card sx={{ cursor: 'pointer' }} onClick={stat.action}>
               <CardContent>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -102,7 +93,6 @@ const CustomerDashboard = () => {
         ))}
       </Grid>
 
-      {/* Quick Actions */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid item xs={12} md={6}>
           <Card>
@@ -144,7 +134,6 @@ const CustomerDashboard = () => {
         </Grid>
       </Grid>
 
-      {/* Recent Orders */}
       <Typography variant="h5" gutterBottom>
         Recent Orders
       </Typography>

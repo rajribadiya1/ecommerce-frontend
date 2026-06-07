@@ -2,12 +2,10 @@ import React, { useState } from 'react';
 import { Container, Typography, Grid, Card, CardContent, Button, TextField, Box, Divider, Alert, Paper } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 
 const CheckoutPage = () => {
   const { cartItems, getTotalPrice, clearCart } = useCart();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -31,7 +29,6 @@ const CheckoutPage = () => {
   };
 
   const handlePlaceOrder = async () => {
-    // Validate shipping address
     if (!shippingAddress.street || !shippingAddress.city || !shippingAddress.postalCode || !shippingAddress.country) {
       setError('Please fill in all shipping address fields');
       return;
@@ -53,14 +50,14 @@ const CheckoutPage = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.post('http://localhost:5000/api/orders', orderData, {
+      await axios.post('http://localhost:5000/api/orders', orderData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
       clearCart();
       navigate('/orders', { state: { orderSuccess: true } });
-    } catch (error) {
-      setError(error.response?.data?.message || 'Failed to place order');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to place order');
     } finally {
       setLoading(false);
     }

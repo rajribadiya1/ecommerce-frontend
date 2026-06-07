@@ -14,29 +14,24 @@ import {
   Paper,
   Button,
   Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
   Select,
   MenuItem,
-  IconButton,
   Box
 } from '@mui/material';
-import { People, ShoppingBag, AttachMoney, TrendingUp } from '@mui/icons-material';
+import { People, ShoppingBag, TrendingUp } from '@mui/icons-material';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState({});
-  const [loading, setLoading] = useState(true);
-  const { user } = useAuth();
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     fetchUsers();
   }, []);
 
   const fetchUsers = async () => {
+    setLoading(true);
     try {
       const token = localStorage.getItem('token');
       const response = await axios.get('http://localhost:5000/api/auth/users', {
@@ -58,7 +53,7 @@ const AdminDashboard = () => {
         { userId, role: newRole },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      fetchUsers(); // Refresh list
+      fetchUsers();
     } catch (error) {
       console.error('Error updating role:', error);
     }
@@ -70,17 +65,17 @@ const AdminDashboard = () => {
       await axios.put(`http://localhost:5000/api/auth/users/${userId}/toggle-status`, {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      fetchUsers(); // Refresh list
+      fetchUsers();
     } catch (error) {
       console.error('Error toggling status:', error);
     }
   };
 
   const statsCards = [
-    { title: 'Total Users', value: stats.total, icon: <People />, color: '#2196f3' },
-    { title: 'Customers', value: stats.customers, icon: <People />, color: '#4caf50' },
-    { title: 'Buyers', value: stats.buyers, icon: <ShoppingBag />, color: '#ff9800' },
-    { title: 'Admins', value: stats.admins, icon: <TrendingUp />, color: '#f44336' }
+    { title: 'Total Users', value: stats.total || 0, icon: <People />, color: '#2196f3' },
+    { title: 'Customers', value: stats.customers || 0, icon: <People />, color: '#4caf50' },
+    { title: 'Buyers', value: stats.buyers || 0, icon: <ShoppingBag />, color: '#ff9800' },
+    { title: 'Admins', value: stats.admins || 0, icon: <TrendingUp />, color: '#f44336' }
   ];
 
   return (
@@ -89,7 +84,6 @@ const AdminDashboard = () => {
         Admin Dashboard
       </Typography>
       
-      {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {statsCards.map((stat, index) => (
           <Grid item xs={12} sm={6} md={3} key={index}>
@@ -101,7 +95,7 @@ const AdminDashboard = () => {
                       {stat.title}
                     </Typography>
                     <Typography variant="h4">
-                      {stat.value || 0}
+                      {stat.value}
                     </Typography>
                   </Box>
                   <Box sx={{ color: stat.color, fontSize: 40 }}>
@@ -114,7 +108,6 @@ const AdminDashboard = () => {
         ))}
       </Grid>
 
-      {/* Users Table */}
       <Typography variant="h5" gutterBottom>
         User Management
       </Typography>
